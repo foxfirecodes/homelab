@@ -153,6 +153,42 @@ services:
       - "homepage.widget.url=https://jellyfin.${DOMAIN}"
       - "homepage.widget.key=${API_KEY_JELLYFIN}"
 
+  # Jellyfin Rust media server
+  jellyfin-rs:
+    image: ghcr.io/foxfirecodes/jellyfin-rs:latest
+    container_name: jellyfin-rs
+    platform: linux/amd64
+    user: ${PUID}:${PGID}
+    restart: unless-stopped
+    stop_grace_period: 30s
+    networks:
+      - proxy
+    volumes:
+      - type: bind
+        source: ./data/jellyfin-rs/config
+        target: /data
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./data/jellyfin-rs/cache
+        target: /transcodes
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./library
+        target: /library
+        read_only: true
+        bind:
+          create_host_path: false
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=proxy"
+      - "traefik.http.routers.jellyfin-rs.entrypoints=websecure"
+      - "traefik.http.routers.jellyfin-rs.tls=true"
+      - "traefik.http.routers.jellyfin-rs.rule=Host(`jellyfin-rs.${DOMAIN}`)"
+      - "traefik.http.routers.jellyfin-rs.service=jellyfin-rs"
+      - "traefik.http.services.jellyfin-rs.loadbalancer.server.port=8096"
+
   # Gluetun VPN container (with Mullvad)
   gluetun:
     image: "qmcgaw/gluetun:v3.41.3"
