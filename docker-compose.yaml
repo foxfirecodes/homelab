@@ -163,6 +163,8 @@ services:
     stop_grace_period: 30s
     networks:
       - proxy
+    environment:
+      - JELLYFIN_RS_TMDB_TOKEN_FILE=/data/tmdb_token
     volumes:
       - type: bind
         source: ./data/jellyfin-rs/config
